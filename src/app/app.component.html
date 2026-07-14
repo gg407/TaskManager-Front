@@ -1,0 +1,4 @@
+<app-navbar *ngIf="showNav"></app-navbar>
+<div [class.page-wrap]="showNav">
+  <router-outlet></router-outlet>
+</div>

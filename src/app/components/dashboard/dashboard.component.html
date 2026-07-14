@@ -1,0 +1,61 @@
+<div *ngIf="loading" class="loading-row"><div class="spinner"></div></div>
+<div *ngIf="!loading">
+<div class="stat-row">
+  <div class="stat-card" style="border-top-color:#6366F1"><div class="stat-card__label">Total</div><div class="stat-card__value" style="color:#6366F1">{{ total }}</div></div>
+  <div class="stat-card" [style.border-top-color]="statusMeta('TODO').accent"><div class="stat-card__label">To do</div><div class="stat-card__value" [style.color]="statusMeta('TODO').accent">{{ countByStatus('TODO') }}</div></div>
+  <div class="stat-card" [style.border-top-color]="statusMeta('IN_PROGRESS').accent"><div class="stat-card__label">In progress</div><div class="stat-card__value" [style.color]="statusMeta('IN_PROGRESS').accent">{{ countByStatus('IN_PROGRESS') }}</div></div>
+  <div class="stat-card" [style.border-top-color]="statusMeta('REVIEW').accent"><div class="stat-card__label">Review</div><div class="stat-card__value" [style.color]="statusMeta('REVIEW').accent">{{ countByStatus('REVIEW') }}</div></div>
+  <div class="stat-card" [style.border-top-color]="statusMeta('DONE').accent"><div class="stat-card__label">Done</div><div class="stat-card__value" [style.color]="statusMeta('DONE').accent">{{ done }}</div><div class="stat-card__sub">{{ pctDone }}% complete</div></div>
+  <div class="stat-card" style="border-top-color:#EF4444"><div class="stat-card__label">Overdue</div><div class="stat-card__value" style="color:#EF4444">{{ overdue.length }}</div></div>
+</div>
+<div class="dash-grid">
+  <div class="dash-card">
+    <h3 class="dash-card__title">Tasks by priority</h3>
+    <div *ngFor="let p of priorityKeys" class="bar-row">
+      <div class="bar-row__head"><span class="priority-badge" [attr.data-priority]="p">{{ p }}</span><span class="bar-row__count">{{ countByPriority(p) }}</span></div>
+      <div class="bar-track"><div class="bar-fill" [style.width.%]="pct(countByPriority(p))" [style.background]="priorityMeta(p).accent"></div></div>
+    </div>
+  </div>
+  <div class="dash-card">
+    <h3 class="dash-card__title">Tasks by status</h3>
+    <div *ngFor="let s of statusKeys" class="bar-row">
+      <div class="bar-row__head">
+        <span class="status-badge" [style.background]="statusMeta(s).bg" [style.color]="statusMeta(s).text"><span class="status-dot" [style.background]="statusMeta(s).accent"></span>{{ statusMeta(s).label }}</span>
+        <span class="bar-row__count">{{ countByStatus(s) }}</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" [style.width.%]="pct(countByStatus(s))" [style.background]="statusMeta(s).accent"></div></div>
+    </div>
+  </div>
+  <div class="dash-card">
+    <h3 class="dash-card__title">Tasks by category</h3>
+    <div *ngFor="let cat of categories" class="bar-row">
+      <div class="bar-row__head"><span class="cat-name">{{ cat.name }}</span><span class="bar-row__count">{{ countByCategory(cat.name) }}</span></div>
+      <div class="bar-track"><div class="bar-fill" [style.width.%]="pct(countByCategory(cat.name))" style="background:#8B5CF6"></div></div>
+    </div>
+  </div>
+  <div class="dash-card">
+    <h3 class="dash-card__title">Overdue tasks ({{ overdue.length }})</h3>
+    <p *ngIf="overdue.length === 0" class="empty-msg">No overdue tasks 🎉</p>
+    <div *ngFor="let t of overdue" class="overdue-item" (click)="selectedTask = t">
+      <div class="overdue-item__row"><span class="overdue-item__title">{{ t.title }}</span><span class="priority-badge" [attr.data-priority]="t.priority">{{ t.priority }}</span></div>
+      <span class="overdue-item__due">Due {{ formattedDue(t) }}</span>
+    </div>
+  </div>
+</div>
+<div class="dash-grid">
+  <div class="dash-card">
+    <h3 class="dash-card__title">Recent activity</h3>
+    <div *ngFor="let t of recent; let last=last" class="activity-item" [class.activity-item--last]="last" (click)="selectedTask = t">
+      <div class="activity-icon" [style.background]="statusMeta(t.status).bg">{{ statusIcon(t.status) }}</div>
+      <div class="activity-info">
+        <div class="activity-title">{{ t.title }}</div>
+        <div class="activity-meta">
+          <span class="status-badge" [style.background]="statusMeta(t.status).bg" [style.color]="statusMeta(t.status).text"><span class="status-dot" [style.background]="statusMeta(t.status).accent"></span>{{ statusMeta(t.status).label }}</span>
+          <span class="activity-date">{{ formattedDate(t.updatedAt) }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+<app-task-detail *ngIf="selectedTask" [task]="selectedTask" (close)="selectedTask = null"></app-task-detail>

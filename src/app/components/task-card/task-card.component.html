@@ -1,0 +1,19 @@
+<div class="task-card" [style.border-left-color]="pm.accent" cdkDrag (click)="openDetail.emit(task)">
+  <div class="task-card__header">
+    <span class="priority-badge" [style.background]="pm.bg" [style.color]="pm.text">{{ task.priority }}</span>
+  </div>
+  <h4 class="task-card__title">{{ task.title }}</h4>
+  <p *ngIf="task.description" class="task-card__desc">{{ descSnippet }}</p>
+  <div class="task-card__footer">
+    <span *ngIf="task.dueDate" class="due-date" [class.overdue]="isOverdue">📅 {{ formattedDue }}</span>
+    <span *ngIf="!task.dueDate"></span>
+    <div class="assignees">
+      <ng-container *ngIf="task.assigneeEmails">
+        <div *ngFor="let email of task.assigneeEmails.slice(0,3)" class="avatar"
+             [style.background]="avatarColor(email)" [title]="email">{{ initials(email) }}</div>
+        <div *ngIf="task.assigneeEmails.length > 3" class="avatar avatar--overflow">+{{ task.assigneeEmails.length - 3 }}</div>
+      </ng-container>
+    </div>
+  </div>
+  <div *cdkDragPlaceholder class="drag-placeholder"></div>
+</div>

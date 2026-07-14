@@ -1,0 +1,100 @@
+<!-- task-detail.component.html — fixed all optional chain warnings -->
+<div class="modal-backdrop" (click)="close.emit()">
+  <div class="modal" (click)="$event.stopPropagation()">
+
+    <div class="modal__header">
+      <div class="badge-row" *ngIf="liveTask">
+        <span class="priority-badge" [attr.data-priority]="liveTask.priority">{{ liveTask.priority }}</span>
+        <span class="status-badge">
+          <span class="status-dot" [style.background]="statusMeta(liveTask.status).accent"></span>
+          {{ statusMeta(liveTask.status).label }}
+        </span>
+        <span *ngIf="liveTask.categoryName" class="cat-badge">{{ liveTask.categoryName }}</span>
+        <span *ngIf="isOverdue" class="overdue-badge">Overdue</span>
+      </div>
+      <div class="header-actions">
+        <button class="btn-edit" (click)="editing = !editing">{{ editing ? 'Cancel' : 'Edit' }}</button>
+        <button class="modal__close" (click)="close.emit()">×</button>
+      </div>
+    </div>
+
+    <!-- Edit mode -->
+    <div *ngIf="editing" class="modal__body">
+      <app-task-form [existingTask]="liveTask" (saved)="editing = false; loadComments()" (cancelled)="editing = false"></app-task-form>
+    </div>
+
+    <!-- View mode -->
+    <div *ngIf="!editing && liveTask" class="modal__body">
+      <h2 class="task-title">{{ liveTask.title }}</h2>
+      <p *ngIf="liveTask.description" class="task-desc">{{ liveTask.description }}</p>
+
+      <div class="meta-grid">
+        <div class="meta-cell">
+          <span class="meta-label">Creator</span>
+          <div class="meta-user">
+            <div class="avatar" [style.background]="avatarColor(liveTask.creatorEmail)">{{ initials(liveTask.creatorEmail) }}</div>
+            <span>{{ liveTask.creatorEmail }}</span>
+          </div>
+        </div>
+        <div class="meta-cell">
+          <span class="meta-label">Due date</span>
+          <span class="meta-value" [class.meta-value--overdue]="isOverdue">
+            {{ liveTask.dueDate ? formattedDate(liveTask.dueDate) : '—' }}
+          </span>
+        </div>
+        <div class="meta-cell">
+          <span class="meta-label">Updated</span>
+          <span class="meta-value">{{ formattedDate(liveTask.updatedAt) }}</span>
+        </div>
+      </div>
+
+      <div *ngIf="liveTask.assigneeEmails && liveTask.assigneeEmails.length > 0" class="section">
+        <span class="section-label">Assignees</span>
+        <div class="assignees-list">
+          <div *ngFor="let email of liveTask.assigneeEmails" class="assignee-chip">
+            <div class="avatar avatar--sm" [style.background]="avatarColor(email)">{{ initials(email) }}</div>
+            <span>{{ email }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="allowedTransitions && allowedTransitions.length > 0" class="section">
+        <span class="section-label">Move to</span>
+        <div class="transition-btns">
+          <button *ngFor="let s of allowedTransitions" class="transition-btn"
+                  [style.border-color]="statusMeta(s).accent"
+                  [style.background]="statusMeta(s).bg"
+                  [style.color]="statusMeta(s).text"
+                  (click)="moveStatus(s)">→ {{ statusMeta(s).label }}</button>
+        </div>
+      </div>
+
+      <div class="section section--comments">
+        <span class="section-label">Comments ({{ comments.length }})</span>
+        <div class="comments-list">
+          <p *ngIf="comments.length === 0 && !loadingComments" class="no-comments">No comments yet.</p>
+          <div *ngFor="let c of comments" class="comment">
+            <div class="avatar" [style.background]="avatarColor(c.authorEmail)">{{ initials(c.authorEmail) }}</div>
+            <div class="comment__bubble">
+              <div class="comment__header">
+                <span class="comment__author">{{ c.authorEmail }}</span>
+                <span class="comment__date">{{ formattedDate(c.createdAt) }}</span>
+              </div>
+              <p class="comment__text">{{ c.content }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="comment-input-row">
+          <textarea class="comment-input" [(ngModel)]="commentText"
+                    placeholder="Add a comment… (Ctrl+Enter)"
+                    (keydown.control.enter)="postComment()"></textarea>
+          <button class="btn-post" (click)="postComment()">Post</button>
+        </div>
+      </div>
+
+      <div class="section section--danger">
+        <button class="btn-delete" (click)="deleteTask()">Delete task</button>
+      </div>
+    </div>
+  </div>
+</div>

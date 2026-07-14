@@ -1,0 +1,27 @@
+<div class="login-page">
+  <div class="login-card">
+    <div class="login-card__brand">
+      <div class="brand-logo">&#9670;</div>
+      <h1 class="brand-name">Agile Task Manager</h1>
+      <p class="brand-sub">Sign in to continue</p>
+    </div>
+    <div *ngIf="error" class="login-error">{{ error }}</div>
+    <div class="field">
+      <label class="field__label">Email address</label>
+      <input class="field__input" type="email" [(ngModel)]="email" placeholder="you at example.com" (keydown.enter)="submit()" />
+    </div>
+    <div class="field">
+      <label class="field__label">Password</label>
+      <input class="field__input" type="password" [(ngModel)]="password" placeholder="Password" (keydown.enter)="submit()" />
+    </div>
+    <button class="login-btn" (click)="submit()" [disabled]="loading">
+      <span *ngIf="!loading">Sign in</span>
+      <span *ngIf="loading" class="spinner"></span>
+    </button>
+    <div class="login-hint">
+      <strong>Demo credentials</strong><br>
+      Email: <code>admin&#64;taskmanager.com</code><br>
+      Password: <code>admin123</code>
+    </div>
+  </div>
+</div>

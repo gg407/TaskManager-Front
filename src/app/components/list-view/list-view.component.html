@@ -1,0 +1,60 @@
+<!-- list-view.component.html — updated for real backend -->
+<div class="list-toolbar">
+  <input class="search-input" [(ngModel)]="search" placeholder="Search tasks…" />
+  <select class="filter-select" [(ngModel)]="filterStatus">
+    <option value="">All statuses</option>
+    <option *ngFor="let s of statusKeys" [value]="s">{{ statusLabel(s) }}</option>
+  </select>
+  <button class="btn-primary" (click)="showCreate = true">+ New task</button>
+</div>
+
+<div *ngIf="loading" class="loading-row"><div class="spinner"></div></div>
+
+<div class="table-wrap" *ngIf="!loading">
+  <table class="task-table">
+    <thead>
+      <tr>
+        <th class="th" (click)="toggleSort('title')"    [class.th--active]="sortKey==='title'">Title <span *ngIf="sortKey==='title'">{{sortDir===1?'↑':'↓'}}</span></th>
+        <th class="th" (click)="toggleSort('status')"   [class.th--active]="sortKey==='status'">Status <span *ngIf="sortKey==='status'">{{sortDir===1?'↑':'↓'}}</span></th>
+        <th class="th" (click)="toggleSort('priority')" [class.th--active]="sortKey==='priority'">Priority <span *ngIf="sortKey==='priority'">{{sortDir===1?'↑':'↓'}}</span></th>
+        <th class="th">Category</th>
+        <th class="th" (click)="toggleSort('dueDate')"  [class.th--active]="sortKey==='dueDate'">Due <span *ngIf="sortKey==='dueDate'">{{sortDir===1?'↑':'↓'}}</span></th>
+        <th class="th">Assignees</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let task of filtered" class="task-row" (click)="selectedTask = task">
+        <td class="td td--title">
+          <div class="task-name">{{ task.title }}</div>
+        </td>
+        <td class="td">
+          <span class="status-badge" [style.background]="statusBg(task.status)" [style.color]="statusText(task.status)">
+            <span class="status-dot" [style.background]="statusAccent(task.status)"></span>
+            {{ statusLabel(task.status) }}
+          </span>
+        </td>
+        <td class="td"><span class="priority-badge" [attr.data-priority]="task.priority">{{ task.priority }}</span></td>
+        <td class="td"><span *ngIf="task.categoryName" class="cat-badge">{{ task.categoryName }}</span></td>
+        <td class="td td--due" [class.td--overdue]="isOverdue(task)">{{ formattedDue(task) }}</td>
+        <td class="td">
+          <div class="avatars">
+            <div *ngFor="let email of task.assigneeEmails?.slice(0,4)" class="avatar"
+                 [style.background]="avatarColor(email)" [title]="email">{{ initials(email) }}</div>
+          </div>
+        </td>
+      </tr>
+      <tr *ngIf="filtered.length === 0"><td colspan="6" class="empty-row">No tasks found</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="row-count">{{ filtered.length }} of {{ tasks.length }} tasks</div>
+
+<app-task-detail *ngIf="selectedTask" [task]="selectedTask" (close)="selectedTask = null"></app-task-detail>
+
+<div *ngIf="showCreate" class="modal-backdrop" (click)="showCreate = false">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal__header"><span>Create task</span><button class="modal__close" (click)="showCreate = false">×</button></div>
+    <div class="modal__body"><app-task-form (saved)="showCreate = false; loadTasks()" (cancelled)="showCreate = false"></app-task-form></div>
+  </div>
+</div>

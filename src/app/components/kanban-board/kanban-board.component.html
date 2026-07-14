@@ -1,0 +1,91 @@
+<!-- ============================================================
+     components/kanban-board/kanban-board.component.html
+     Mirrors: kanban-board.component.html from PDF
+     ============================================================ -->
+
+<!-- Toolbar -->
+<div class="board-toolbar">
+  <select class="filter-select" [(ngModel)]="filterPriority" (change)="applyFilters()">
+    <option value="">All priorities</option>
+    <option value="CRITICAL">Critical</option>
+    <option value="HIGH">High</option>
+    <option value="MEDIUM">Medium</option>
+    <option value="LOW">Low</option>
+  </select>
+
+  <select class="filter-select" [(ngModel)]="filterCategory" (change)="applyFilters()">
+    <option [value]="''">All categories</option>
+    <option *ngFor="let cat of categories" [value]="cat.name">{{ cat.name }}</option>
+  </select>
+
+  <button class="btn-primary" (click)="showCreateForm = true">+ New task</button>
+</div>
+
+<!-- Loading spinner -->
+<div *ngIf="loading" class="loading-wrap">
+  <div class="spinner"></div>
+</div>
+
+<!-- Kanban board — cdkDropListGroup mirrors Angular CDK from PDF -->
+<div *ngIf="!loading" class="kanban-board" cdkDropListGroup>
+
+  <div *ngFor="let column of columns"
+       class="kanban-column"
+       [style.border-top-color]="column.accent">
+
+    <!-- Column header -->
+    <div class="column-header">
+      <div class="column-header__left">
+        <span class="status-dot" [style.background]="column.accent"></span>
+        <h3 class="column-header__title">{{ column.label }}</h3>
+      </div>
+      <span class="task-count"
+            [style.background]="column.bg"
+            [style.color]="column.text">
+        {{ column.tasks.length }}
+      </span>
+    </div>
+
+    <!-- Drop list — cdkDropList mirrors PDF exactly -->
+    <div cdkDropList
+         [id]="column.status"
+         [cdkDropListData]="column.tasks"
+         [cdkDropListConnectedTo]="getColumnIds()"
+         (cdkDropListDropped)="onDrop($event, column)"
+         class="column-body">
+
+      <!-- Task cards -->
+      <app-task-card
+        *ngFor="let task of column.tasks"
+        [task]="task"
+        (openDetail)="openDetail($event)">
+      </app-task-card>
+
+      <!-- Empty state -->
+      <div *ngIf="column.tasks.length === 0" class="empty-col">
+        <span class="empty-col__icon">⬡</span>
+        <span>Drop tasks here</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Task detail modal -->
+<app-task-detail
+  *ngIf="selectedTask"
+  [task]="selectedTask"
+  (close)="selectedTask = null">
+</app-task-detail>
+
+<!-- Create task modal -->
+<div *ngIf="showCreateForm" class="modal-backdrop" (click)="showCreateForm = false">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal__header">
+      <span>Create task</span>
+      <button class="modal__close" (click)="showCreateForm = false">×</button>
+    </div>
+    <div class="modal__body">
+      <app-task-form (saved)="showCreateForm = false" (cancelled)="showCreateForm = false"></app-task-form>
+    </div>
+  </div>
+</div>

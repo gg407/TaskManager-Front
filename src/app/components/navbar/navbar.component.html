@@ -1,0 +1,22 @@
+<header class="navbar">
+  <div class="navbar__brand">
+    <div class="navbar__logo">◆</div>
+    <span class="navbar__title">Agile Task Manager</span>
+  </div>
+  <nav class="navbar__nav">
+    <a routerLink="/kanban"    routerLinkActive="active" class="nav-link"><span class="nav-icon">⊞</span> Kanban</a>
+    <a routerLink="/list"      routerLinkActive="active" class="nav-link"><span class="nav-icon">☰</span> List</a>
+    <a routerLink="/dashboard" routerLinkActive="active" class="nav-link"><span class="nav-icon">◉</span> Dashboard</a>
+  </nav>
+  <div class="navbar__right">
+    <span *ngIf="(inProgressCount$ | async) as c" class="pill pill--blue">{{ c }} in progress</span>
+    <span *ngIf="(overdueCount$ | async) as c" [class.hidden]="c === 0" class="pill pill--red">{{ c }} overdue</span>
+    <div class="user-chip" *ngIf="currentUser">
+      <div class="user-chip__info">
+        <span class="user-chip__name">{{ currentUser.email }}</span>
+      </div>
+      <div class="avatar" [style.background]="avatarColor(currentUser.email)">{{ initials(currentUser.email) }}</div>
+    </div>
+    <button class="logout-btn" (click)="logout()">Sign out</button>
+  </div>
+</header>

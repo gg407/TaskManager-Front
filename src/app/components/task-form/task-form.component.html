@@ -1,0 +1,61 @@
+<!-- components/task-form/task-form.component.html -->
+<div class="task-form">
+
+  <div *ngIf="error" class="form-error">{{ error }}</div>
+
+  <div class="field">
+    <label class="field__label">Title *</label>
+    <input class="field__input" [(ngModel)]="form.title" placeholder="e.g. Implement JWT refresh tokens" />
+  </div>
+
+  <div class="field">
+    <label class="field__label">Description</label>
+    <textarea class="field__input field__textarea"
+              [(ngModel)]="form.description"
+              placeholder="Describe what needs to be done…"></textarea>
+  </div>
+
+  <div class="form-row">
+    <div class="field">
+      <label class="field__label">Priority</label>
+      <select class="field__input" [(ngModel)]="form.priority">
+        <option *ngFor="let p of priorities" [value]="p">{{ p }}</option>
+      </select>
+    </div>
+    <div class="field">
+      <label class="field__label">Due date</label>
+      <input class="field__input" type="date" [(ngModel)]="form.dueDate" />
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="field__label">Category</label>
+    <select class="field__input" [(ngModel)]="form.categoryId">
+      <option [ngValue]="null">No category</option>
+      <option *ngFor="let cat of categories" [value]="cat.id">{{ cat.name }}</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label class="field__label">Assignees</label>
+    <div class="assignee-picker">
+      <button *ngFor="let user of users"
+              class="assignee-btn"
+              [class.selected]="isAssigned(user.id)"
+              (click)="toggleAssignee(user.id)">
+        <div class="assignee-btn__avatar"
+             [style.background]="avatarColor(user.name)">
+          {{ initials(user.name) }}
+        </div>
+        {{ user.name.split(' ')[0] }}
+      </button>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button class="btn-ghost" (click)="cancelled.emit()">Cancel</button>
+    <button class="btn-primary" (click)="submit()">
+      {{ existingTask ? 'Save changes' : 'Create task' }}
+    </button>
+  </div>
+</div>
